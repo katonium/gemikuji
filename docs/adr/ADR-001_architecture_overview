@@ -1,0 +1,47 @@
+# ADR-001: Technology and Architecture Choices
+
+## Status
+Accepted
+
+## Context
+The project must be:
+- Extremely small and maintainable by a solo developer
+- Fast enough to return AI results synchronously (~2 seconds)
+- Public, no authentication
+- Easy to deploy (Vercel-first)
+- Able to generate OGP images on-demand and store them
+
+## Decision
+
+### 1. Frontend Framework: Next.js
+- Provides both UI and backend capabilities.
+- Server Actions / Route Handlers allow minimal backend code.
+- Vercel-native, easy deployment.
+- Streaming responses are simple to implement.
+
+### 2. Backend: Next.js Route Handlers (no extra service)
+- Avoids Cloud Run / Workers for the main backend for simplicity.
+- Synchronous AI calls fit within Vercel execution limits.
+- Keeps infra minimal.
+
+### 3. Database: Turso (SQLite)
+- Simple schema, no relational complexity.
+- Low-latency global read performance.
+- Perfect for lightweight, non-auth workloads.
+
+### 4. AI: Google Gemini
+- Required by concept.
+- Supports short prompt & short output, fits latency budget.
+
+### 5. Storage: Cloudflare R2
+- Very cheap, global, immutable OGP storage.
+- Works perfectly with on-demand generated images.
+
+### 6. OGP Generation: Cloudflare Worker (or Cloud Run)
+- Next.js ISR is possible but Puppeteer is heavy on Vercel.
+- Worker / Run is isolated, scalable, and supports heavier libs.
+
+## Consequences
+- Architecture stays small and easy to maintain.
+- Minimal moving parts.
+- Separate OGP generator keeps Vercel functions light.
