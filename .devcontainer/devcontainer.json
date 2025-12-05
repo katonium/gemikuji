@@ -1,0 +1,8 @@
+{
+    "name": "Node & Terraform",
+    "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+    "features": {
+        "ghcr.io/devcontainers/features/terraform:1": {}
+    },
+    "postCreateCommand": "echo hello"
+}
