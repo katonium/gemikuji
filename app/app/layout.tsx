@@ -9,7 +9,7 @@ const notoSansJp = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.VERCEL_URL ? process.env.VERCEL_URL : "http://localhost:3000"),
+  metadataBase: new URL(process.env.VERCEL_URL ? (process.env.VERCEL_URL.startsWith('http') ? process.env.VERCEL_URL : `https://${process.env.VERCEL_URL}`) : "http://localhost:3000"),
   title: "じぇみくじ",
   description: "ポジティブな兄とネガティブな弟の双子があなたの運勢を占います",
   openGraph: {
