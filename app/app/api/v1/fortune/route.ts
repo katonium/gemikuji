@@ -17,7 +17,7 @@ Fortune ranks for this reading:
 
 Rules:
 - Output must be Japanese only.
-- Each fortune must be under 100 Japanese characters.
+- Each fortune must be between 200 and 300 Japanese characters.
 - The fortune text should match the intensity and sentiment of the assigned rank.
 - Format must be exactly:
 
@@ -28,7 +28,10 @@ Tone constraints:
 - 兄 = bright, casual, optimistic, friendly (but adjusted to rank)
 - 弟 = gloomy, dry, cynical, slightly chaotic (but adjusted to rank)
 
-Keep both responses concise and suitable for social media screenshots.`;
+Keep both responses concise and suitable for social media screenshots.
+
+Next part is the user's wish.
+`;
 }
 
 export async function POST(request: Request) {
@@ -72,74 +75,79 @@ export async function POST(request: Request) {
     const ranks = pollBothFortuneRanks();
     const systemPrompt = buildSystemPrompt(ranks.brother, ranks.younger);
 
-    // Step 3: Call GenAI with ranks and get result
-    const result = await ai.models.generateContent({
+    // Step 3: Call GenAI with ranks and get result stream
+    const result = await ai.models.generateContentStream({
       model: 'gemini-2.0-flash-001',
       contents: [
-        { role: "user", parts: [{ text: systemPrompt + "\n\n" + "=======" + "\n\n" + user_prompt }] },
+        { role: "user", parts: [{ text: systemPrompt }] },
+        { role: "user", parts: [{ text: user_prompt }] },
       ]
     });
 
-    const text = result.text;
-    if (!text) {
-      console.error("Gemini response is empty");
-      return NextResponse.json({ error: "Failed to get fortune from spirits. The response format was unexpected." }, { status: 500 });
-    }
-
-    const [brotherRaw, youngerRaw] = text.split("弟:");
-    const brotherText = brotherRaw.replace("兄:", "").trim();
-    const youngerText = youngerRaw.trim();
-
-    if (!brotherText || !youngerText) {
-      console.error("Failed to parse Gemini response:", text);
-      return NextResponse.json({ error: "Failed to get fortune from spirits. The response format was unexpected." }, { status: 500 });
-    }
-
-    // Step 4: Insert data into DB
-    const id = crypto.randomUUID();
+    // Step 4: Prepare for streaming response
     const slug = generateSlug();
-    const appVersion = "1.0.0";
-    const promptVersion = "1.0.0";
-    const version = `${appVersion}-${promptVersion}`;
-    const createdAt = new Date().toISOString();
+    const encoder = new TextEncoder();
+    let fullText = "";
 
-    await db.insert(fortunes).values({
-      id,
-      key: slug,
-      version,
-      prompt: user_prompt,
-      brotherRank: ranks.brother,
-      brotherText: brotherText,
-      youngerRank: ranks.younger,
-      youngerText: youngerText,
-      createdAt,
+    const readable = new ReadableStream({
+      async start(controller) {
+        try {
+          for await (const chunk of result) {
+            const text = chunk.text;
+            if (text) {
+              fullText += text;
+              controller.enqueue(encoder.encode(text));
+            }
+          }
+          controller.close();
+
+          // Step 5: Save to DB after stream ends (fire and forget from client perspective)
+          try {
+            const [brotherRaw, youngerRaw] = fullText.split("弟:");
+            const brotherText = brotherRaw ? brotherRaw.replace("兄:", "").trim() : "";
+            const youngerText = youngerRaw ? youngerRaw.trim() : "";
+
+            if (brotherText && youngerText) {
+              const id = crypto.randomUUID();
+              const appVersion = "1.0.0";
+              const promptVersion = "1.0.0";
+              const version = `${appVersion}-${promptVersion}`;
+              const createdAt = new Date().toISOString();
+
+              await db.insert(fortunes).values({
+                id,
+                key: slug,
+                version,
+                prompt: user_prompt,
+                brotherRank: ranks.brother,
+                brotherText: brotherText,
+                youngerRank: ranks.younger,
+                youngerText: youngerText,
+                createdAt,
+              });
+            } else {
+              console.error("Failed to parse streamed fortune text for DB save:", fullText);
+            }
+          } catch (dbError) {
+            console.error("Error saving fortune to DB:", dbError);
+          }
+
+        } catch (streamError) {
+          console.error("Error in stream processing:", streamError);
+          controller.error(streamError);
+        }
+      }
     });
 
-    // Step 5: Return response with new structure
-    const response = {
-      slug,
-      prompt: user_prompt,
-      created_at: createdAt,
-      reading_data: {
-        brother: {
-          rank: ranks.brother,
-          text: brotherText,
-        },
-        younger: {
-          rank: ranks.younger,
-          text: youngerText,
-        },
+    return new Response(readable, {
+      headers: {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Transfer-Encoding": "chunked",
+        "X-Fortune-Slug": slug,
+        "X-Fortune-Brother-Rank": encodeURIComponent(ranks.brother),
+        "X-Fortune-Younger-Rank": encodeURIComponent(ranks.younger),
       },
-    };
-
-    // Validate response before sending
-    const responseValidation = FortuneResponseSchema.safeParse(response);
-    if (!responseValidation.success) {
-      console.error("Response validation failed:", responseValidation.error);
-      return NextResponse.json({ error: "Internal error: invalid response structure" }, { status: 500 });
-    }
-
-    return NextResponse.json(response);
+    });
 
   } catch (error: any) {
     console.error("Error in /api/v1/fortune:", error.message);

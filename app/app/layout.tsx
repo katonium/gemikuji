@@ -9,8 +9,23 @@ const notoSansJp = Noto_Sans_JP({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.VERCEL_URL ? process.env.VERCEL_URL : "http://localhost:3000"),
   title: "じぇみくじ",
   description: "ポジティブな兄とネガティブな弟の双子があなたの運勢を占います",
+  openGraph: {
+    title: "じぇみくじ",
+    description: "ポジティブな兄とネガティブな弟の双子があなたの運勢を占います",
+    type: "website",
+    locale: "ja_JP",
+    siteName: "じぇみくじ",
+    images: "/api/og",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "じぇみくじ",
+    description: "ポジティブな兄とネガティブな弟の双子があなたの運勢を占います",
+    images: "/api/og",
+  },
 };
 
 export default function RootLayout({

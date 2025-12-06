@@ -20,7 +20,7 @@ The service is intentionally kept small, synchronous, and without authentication
 ```
 Next.js (Frontend + Route Handler)
 │
-├── POST /api/v1/fortune → Gemini → Turso save → return JSON (streaming optional)
+├── POST /api/v1/fortune → Gemini (Streaming) → Client (Real-time render) → Turso save (Async)
 │
 └── GET /ogp/[slug].png → (Worker/Cloud Run)
 ├─ Render HTML → PNG

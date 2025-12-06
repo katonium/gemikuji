@@ -1,10 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Daruma from "./components/Daruma";
 import Lantern from "./components/Lantern";
+
+import FortuneClientPage from "./fortune/[slug]/fortune-client-page";
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
@@ -12,11 +14,49 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
+  const [isStreaming, setIsStreaming] = useState(false);
+  const [brotherText, setBrotherText] = useState("");
+  const [youngerText, setYoungerText] = useState("");
+  const [brotherRank, setBrotherRank] = useState("");
+  const [youngerRank, setYoungerRank] = useState("");
+
+  const targetBrotherText = useRef("");
+  const targetYoungerText = useRef("");
+
+  useEffect(() => {
+    if (!isStreaming) return;
+
+    const interval = setInterval(() => {
+      setBrotherText((current) => {
+        const target = targetBrotherText.current;
+        if (current.length < target.length) {
+          return target.slice(0, current.length + 1);
+        }
+        return current;
+      });
+
+      setYoungerText((current) => {
+        const target = targetYoungerText.current;
+        if (current.length < target.length) {
+          return target.slice(0, current.length + 1);
+        }
+        return current;
+      });
+    }, 30); // 30ms per character
+
+    return () => clearInterval(interval);
+  }, [isStreaming]);
+
   const handleFortune = async () => {
     if (!prompt.trim()) return;
 
     setLoading(true);
     setError(null);
+    setIsStreaming(true);
+    setBrotherText("");
+    setYoungerText("");
+    targetBrotherText.current = "";
+    targetYoungerText.current = "";
 
     try {
       const response = await fetch("/api/v1/fortune", {
@@ -32,13 +72,65 @@ export default function Home() {
         throw new Error(errorData.error || "占いに失敗しました。");
       }
 
-      const data = await response.json();
-      router.push(`/fortune/${data.slug}`);
+      // Read headers
+      const slug = response.headers.get("X-Fortune-Slug");
+      const bRank = decodeURIComponent(response.headers.get("X-Fortune-Brother-Rank") || "");
+      const yRank = decodeURIComponent(response.headers.get("X-Fortune-Younger-Rank") || "");
+
+      setBrotherRank(bRank);
+      setYoungerRank(yRank);
+
+      // Read stream
+      const reader = response.body?.getReader();
+      const decoder = new TextDecoder();
+
+      if (!reader) throw new Error("Stream not supported");
+
+      let buffer = "";
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        buffer += chunk;
+
+        // Simple parsing logic
+        const parts = buffer.split("弟:");
+        if (parts.length > 0) {
+          targetBrotherText.current = parts[0].replace("兄:", "").trim();
+        }
+        if (parts.length > 1) {
+          targetYoungerText.current = parts[1].trim();
+        }
+      }
+
+      // Finished
+      setLoading(false);
+      // Optional: Update URL to the permalink without reloading
+      if (slug) {
+        window.history.pushState({}, "", `/fortune/${slug}`);
+      }
+
     } catch (err: any) {
       setError(err.message || "予期せぬエラーが発生しました。");
       setLoading(false);
+      setIsStreaming(false);
     }
   };
+
+  if (isStreaming || (brotherText && youngerText)) {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <FortuneClientPage
+          prompt={prompt}
+          olderBrotherFortune={brotherText}
+          youngerBrotherFortune={youngerText}
+          olderBrotherRank={brotherRank}
+          youngerBrotherRank={youngerRank}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="relative flex flex-col min-h-screen justify-center items-center font-sans p-4 bg-background text-foreground overflow-hidden">
@@ -85,7 +177,7 @@ export default function Home() {
       </main>
 
       <footer className="absolute bottom-4 text-xs text-foreground/50 z-10">
-        <p>&copy; 2025 Gemikuji.</p>
+        <p>&copy; 2026 Gemikuji.</p>
       </footer>
     </div>
   );

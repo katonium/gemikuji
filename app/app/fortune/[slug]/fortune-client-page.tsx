@@ -1,22 +1,28 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import Link from "next/link";
 
 type FortuneClientPageProps = {
-    prompt: string;
-    olderBrotherFortune: string;
-    youngerBrotherFortune: string;
-    olderBrotherRank: string;
-    youngerBrotherRank: string;
+  prompt: string;
+  olderBrotherFortune: string;
+  youngerBrotherFortune: string;
+  olderBrotherRank: string;
+  youngerBrotherRank: string;
 };
 
-export default function FortuneClientPage({ 
-  prompt, 
-  olderBrotherFortune, 
+export default function FortuneClientPage({
+  prompt,
+  olderBrotherFortune,
   youngerBrotherFortune,
   olderBrotherRank,
-  youngerBrotherRank 
+  youngerBrotherRank
 }: FortuneClientPageProps) {
+  const [currentUrl, setCurrentUrl] = useState("");
+
+  useEffect(() => {
+    setCurrentUrl(window.location.href);
+  }, []);
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href).then(() => {
@@ -53,7 +59,7 @@ export default function FortuneClientPage({
         <div className="text-center mt-12">
           <div className="flex justify-center items-center gap-4">
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`私の2026年の運勢は…\n\n${prompt}\n\n#じぇみくじ\n\n兄は「${olderBrotherRank}」（${olderBrotherFortune}）、弟は「${youngerBrotherRank}」（${youngerBrotherFortune}）と占いました。`)}&url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`私の2026年の運勢は…\n\n${prompt}\n\n#じぇみくじ\n\n兄は「${olderBrotherRank}」（${olderBrotherFortune}）、弟は「${youngerBrotherRank}」（${youngerBrotherFortune}）と占いました。`)}&url=${encodeURIComponent(currentUrl)}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3 bg-gray-800 text-white font-bold rounded-full hover:bg-gray-700"
@@ -74,7 +80,7 @@ export default function FortuneClientPage({
         </div>
       </main>
       <footer className="absolute bottom-4 text-xs text-foreground/50">
-        <p>&copy; 2025 Gemikuji.</p>
+        <p>&copy; 2026 Gemikuji.</p>
       </footer>
     </div>
   );
