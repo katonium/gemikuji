@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { redirect } from 'next/navigation';
 import { db } from "@/app/db";
 import { fortunes } from "@/app/db/schema";
 import { eq } from "drizzle-orm";
@@ -81,17 +82,7 @@ export default async function Page({ params }: Props) {
   const fortune = await getFortuneData(slug);
 
   if (!fortune) {
-    // Handle not found case, e.g., redirect to homepage or show a 404
-    // For now, let's just use default values
-    return (
-      <FortuneClientPage
-        prompt="運勢が見つかりませんでした"
-        olderBrotherFortune="不明"
-        youngerBrotherFortune="不明"
-        olderBrotherRank="吉"
-        youngerBrotherRank="吉"
-      />
-    );
+    redirect('/');
   }
 
   return (

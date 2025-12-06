@@ -111,13 +111,17 @@ export async function POST(request: Request) {
               controller.enqueue(encoder.encode(text));
             }
           }
-          controller.close();
-
-          // Step 5: Save to DB after stream ends (fire and forget from client perspective)
+          // Step 5: Save to DB after stream ends
+          // We must await this BEFORE closing the controller, otherwise Vercel/Serverless 
+          // might freeze the CPU immediately after the response stream closes, killing the DB write.
           try {
+            console.log("Stream finished. Full text:", fullText);
             const [brotherRaw, youngerRaw] = fullText.split("弟:");
             const brotherText = brotherRaw ? brotherRaw.replace("兄:", "").trim() : "";
             const youngerText = youngerRaw ? youngerRaw.trim() : "";
+
+            console.log("Parsed for DB - Brother:", brotherText);
+            console.log("Parsed for DB - Younger:", youngerText);
 
             if (brotherText && youngerText) {
               const id = crypto.randomUUID();
@@ -143,6 +147,8 @@ export async function POST(request: Request) {
           } catch (dbError) {
             console.error("Error saving fortune to DB:", dbError);
           }
+
+          controller.close();
 
         } catch (streamError) {
           console.error("Error in stream processing:", streamError);
