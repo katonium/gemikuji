@@ -50,8 +50,10 @@ Next.js (Frontend + Route Handler)
 | key           | TEXT        | external key (base62)        | UNIQUE AND NOT NULL |
 | version       | TEXT        | App version-prompt version (semver-semver) | NOT NULL |
 | prompt        | TEXT        | user input                   | NOT NULL |
-| result_brother| TEXT        | cheerful brother             | NOT NULL |
-| result_younger| TEXT        | gloomy younger               | NOT NULL |
+| brother_rank  | TEXT        | fortune rank of cheerful brother             | NOT NULL |
+| brother_text  | TEXT        | comment from cheerful brother             | NOT NULL |
+| younger_rank  | TEXT        | fortune rank of gloomy younger               | NOT NULL |
+| younger_text  | TEXT        | comment from gloomy younger               | NOT NULL |
 | created_at    | TEXT        | ISO timestamp                | NOT NULL |
 
 ```sql
@@ -60,10 +62,14 @@ CREATE TABLE fortunes (
     key TEXT NOT NULL UNIQUE,
     version TEXT NOT NULL,
     prompt TEXT NOT NULL,
-    result_brother TEXT NOT NULL,
-    result_younger TEXT NOT NULL,
+    brother_rank TEXT NOT NULL,
+    brother_text TEXT NOT NULL,
+    younger_rank TEXT NOT NULL,
+    younger_text TEXT NOT NULL,
     created_at TEXT NOT NULL
 );
+
+CREATE INDEX idx_key ON fortunes(key);
 ```
 
 

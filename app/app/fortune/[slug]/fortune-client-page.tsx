@@ -2,24 +2,21 @@
 
 import Link from "next/link";
 
-const olderBrotherFortune = {
-  title: "兄の占いの結果",
-  fortune: "大吉",
-  message: "輝かしい未来が待っています！自信を持って前に進むことで、あらゆる願いが叶うでしょう。新しい挑戦に最適な年です。",
-};
-
-const youngerBrotherFortune = {
-  title: "弟の占いの結果",
-  fortune: "吉",
-  message: "静かなる変化の年。足元を固め、じっくりと計画を練ることが成功の鍵です。予期せぬ出会いが新たな道を開くかもしれません。",
-};
-
-
 type FortuneClientPageProps = {
     prompt: string;
+    olderBrotherFortune: string;
+    youngerBrotherFortune: string;
+    olderBrotherRank: string;
+    youngerBrotherRank: string;
 };
 
-export default function FortuneClientPage({ prompt }: FortuneClientPageProps) {
+export default function FortuneClientPage({ 
+  prompt, 
+  olderBrotherFortune, 
+  youngerBrotherFortune,
+  olderBrotherRank,
+  youngerBrotherRank 
+}: FortuneClientPageProps) {
 
   const handleCopyLink = () => {
     navigator.clipboard.writeText(window.location.href).then(() => {
@@ -40,23 +37,23 @@ export default function FortuneClientPage({ prompt }: FortuneClientPageProps) {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           {/* Older Brother's Card */}
           <div className="p-6 rounded-lg shadow-lg" style={{ backgroundColor: 'hsl(var(--brother-older-bg))', color: 'hsl(var(--brother-older-text))' }}>
-            <h2 className="text-xl font-bold mb-4">{olderBrotherFortune.title}</h2>
-            <p className="text-6xl font-bold text-center my-4" style={{ color: 'hsl(var(--primary-red))' }}>{olderBrotherFortune.fortune}</p>
-            <p>{olderBrotherFortune.message}</p>
+            <h2 className="text-xl font-bold mb-4">兄の占いの結果</h2>
+            <p className="text-6xl font-bold text-center my-4" style={{ color: 'hsl(var(--primary-red))' }}>{olderBrotherRank}</p>
+            <p className="text-lg mt-4">{olderBrotherFortune}</p>
           </div>
 
           {/* Younger Brother's Card */}
           <div className="p-6 rounded-lg shadow-lg md:transform md:-rotate-3" style={{ backgroundColor: 'hsl(var(--brother-younger-bg))', color: 'hsl(var(--brother-younger-text))' }}>
-            <h2 className="text-xl font-bold mb-4">{youngerBrotherFortune.title}</h2>
-            <p className="text-6xl font-bold text-center my-4">{youngerBrotherFortune.fortune}</p>
-            <p>{youngerBrotherFortune.message}</p>
+            <h2 className="text-xl font-bold mb-4">弟の占いの結果</h2>
+            <p className="text-6xl font-bold text-center my-4">{youngerBrotherRank}</p>
+            <p className="text-lg mt-4">{youngerBrotherFortune}</p>
           </div>
         </div>
 
         <div className="text-center mt-12">
           <div className="flex justify-center items-center gap-4">
             <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`私の2026年の運勢は…\n\n${prompt}\n\n#じぇみくじ`)}&url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`}
+              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`私の2026年の運勢は…\n\n${prompt}\n\n#じぇみくじ\n\n兄は「${olderBrotherRank}」（${olderBrotherFortune}）、弟は「${youngerBrotherRank}」（${youngerBrotherFortune}）と占いました。`)}&url=${encodeURIComponent(typeof window !== 'undefined' ? window.location.href : '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="px-6 py-3 bg-gray-800 text-white font-bold rounded-full hover:bg-gray-700"

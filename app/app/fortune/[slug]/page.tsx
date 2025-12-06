@@ -1,35 +1,59 @@
 import type { Metadata } from 'next';
+import { createClient } from "@libsql/client";
 import FortuneClientPage from './fortune-client-page';
 
-// Placeholder fortune data
-const olderBrotherFortune = {
-  title: "兄の占いの結果",
-  fortune: "大吉",
-  message: "輝かしい未来が待っています！自信を持って前に進むことで、あらゆる願いが叶うでしょう。新しい挑戦に最適な年です。",
-};
+// Initialize Turso client outside the functions to avoid re-initialization on every call
+if (!process.env.TURSO_DATABASE_URL) {
+  throw new Error("TURSO_DATABASE_URL is not defined");
+}
+const db = createClient({
+  url: process.env.TURSO_DATABASE_URL,
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
 
-const youngerBrotherFortune = {
-  title: "弟の占いの結果",
-  fortune: "吉",
-  message: "静かなる変化の年。足元を固め、じっくりと計画を練ることが成功の鍵です。予期せぬ出会いが新たな道を開くかもしれません。",
-};
+async function getFortuneData(slug: string) {
+  try {
+    const result = await db.execute({
+      sql: `SELECT prompt, brother_rank, brother_text, younger_rank, younger_text FROM fortunes WHERE key = ?`,
+      args: [slug],
+    });
+
+    if (result.rows.length === 0) {
+      return null;
+    }
+
+    const row = result.rows[0];
+    return {
+      prompt: row.prompt as string,
+      brother_rank: row.brother_rank as string,
+      brother_text: row.brother_text as string,
+      younger_rank: row.younger_rank as string,
+      younger_text: row.younger_text as string,
+    };
+  } catch (error) {
+    console.error("Error fetching fortune data:", error);
+    return null;
+  }
+}
 
 type Props = {
-  params: { slug: string }
+  params: Promise<{ slug: string }>
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  let prompt = 'あなたの運勢';
-  try {
-    prompt = decodeURIComponent(atob(params.slug));
-  } catch (e) {
-    // Ignore decode error
-  }
+  const { slug } = await params;
+  const fortune = await getFortuneData(slug);
+
+  let prompt = fortune?.prompt ?? 'あなたの運勢';
+  let olderBrotherFortune = fortune?.brother_text ?? '運気上昇中！';
+  let youngerBrotherFortune = fortune?.younger_text ?? '無難に過ごせ';
+  let olderBrotherRank = fortune?.brother_rank ?? '大吉';
+  let youngerBrotherRank = fortune?.younger_rank ?? '吉';
 
   const searchParams = new URLSearchParams({
     prompt,
-    older: olderBrotherFortune.fortune,
-    younger: youngerBrotherFortune.fortune,
+    older: olderBrotherRank,
+    younger: youngerBrotherRank,
   });
 
   // In a real deployment, this should be an absolute URL
@@ -38,10 +62,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `じぇみくじ - ${prompt}`,
-    description: `兄「${olderBrotherFortune.fortune}」 弟「${youngerBrotherFortune.fortune}」`,
+    description: `兄「${olderBrotherRank}」 弟「${youngerBrotherRank}」`,
     openGraph: {
       title: `じぇみくじ - ${prompt}`,
-      description: `兄は「${olderBrotherFortune.fortune}」、弟は「${youngerBrotherFortune.fortune}」と占いました。`,
+      description: `兄は「${olderBrotherRank}」（${olderBrotherFortune}）、弟は「${youngerBrotherRank}」（${youngerBrotherFortune}）と占いました。`,
       images: [
         {
           url: ogImageUrl,
@@ -56,19 +80,37 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: 'summary_large_image',
       title: `じぇみくじ - ${prompt}`,
-      description: `兄は「${olderBrotherFortune.fortune}」、弟は「${youngerBrotherFortune.fortune}」と占いました。`,
+      description: `兄は「${olderBrotherRank}」（${olderBrotherFortune}）、弟は「${youngerBrotherRank}」（${youngerBrotherFortune}）と占いました。`,
       images: [ogImageUrl],
     },
   };
 }
 
-export default function Page({ params }: Props) {
-  let prompt = 'あなたの運勢';
-  try {
-    prompt = decodeURIComponent(atob(params.slug));
-  } catch (e) {
-    //
+export default async function Page({ params }: Props) {
+  const { slug } = await params;
+  const fortune = await getFortuneData(slug);
+
+  if (!fortune) {
+    // Handle not found case, e.g., redirect to homepage or show a 404
+    // For now, let's just use default values
+    return (
+      <FortuneClientPage
+        prompt="運勢が見つかりませんでした"
+        olderBrotherFortune="不明"
+        youngerBrotherFortune="不明"
+        olderBrotherRank="吉"
+        youngerBrotherRank="吉"
+      />
+    );
   }
 
-  return <FortuneClientPage prompt={prompt} />;
+  return (
+    <FortuneClientPage
+      prompt={fortune.prompt}
+      olderBrotherFortune={fortune.brother_text}
+      youngerBrotherFortune={fortune.younger_text}
+      olderBrotherRank={fortune.brother_rank}
+      youngerBrotherRank={fortune.younger_rank}
+    />
+  );
 }

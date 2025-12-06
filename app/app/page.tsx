@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Daruma from "./components/Daruma";
@@ -7,12 +8,35 @@ import Lantern from "./components/Lantern";
 
 export default function Home() {
   const [prompt, setPrompt] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const router = useRouter();
 
-  const handleFortune = () => {
-    if (prompt.trim()) {
-      const slug = btoa(encodeURIComponent(prompt));
-      router.push(`/fortune/${slug}`);
+  const handleFortune = async () => {
+    if (!prompt.trim()) return;
+
+    setLoading(true);
+    setError(null);
+
+    try {
+      const response = await fetch("/api/v1/fortune", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ user_prompt: prompt }),
+      });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "占いに失敗しました。");
+      }
+
+      const data = await response.json();
+      router.push(`/fortune/${data.slug}`);
+    } catch (err: any) {
+      setError(err.message || "予期せぬエラーが発生しました。");
+      setLoading(false);
     }
   };
 
@@ -22,12 +46,14 @@ export default function Home() {
       <Daruma className="absolute bottom-[-20px] right-[-20px] opacity-50 transform rotate-12" />
 
       <main className="flex flex-col items-center text-center w-full max-w-lg z-10">
-        {/* User requested an image for the title, so text title is removed */}
-        <div className="my-8 h-24 flex items-center justify-center">
-           {/* Placeholder for Title Image */}
-           <div className="w-48 h-20 bg-[hsl(var(--primary-red)/0.2)] rounded-lg flex items-center justify-center">
-            <p className="text-sm text-[hsl(var(--primary-red))]">Title Image</p>
-           </div>
+        <div className="my-8">
+          <Image
+            src="/title.png"
+            alt="じぇみくじ"
+            width={400}
+            height={300}
+            priority
+          />
         </div>
 
         <div className="w-full">
@@ -47,12 +73,14 @@ export default function Home() {
           </div>
         </div>
 
+        {error && <p className="text-red-500 mt-2">{error}</p>}
+
         <button
           onClick={handleFortune}
-          disabled={!prompt.trim()}
+          disabled={!prompt.trim() || loading}
           className="mt-6 px-8 py-4 bg-[hsl(var(--primary-red))] text-white font-bold rounded-full transition-opacity disabled:opacity-50 enabled:hover:opacity-90"
         >
-          双子に占ってもらう！
+          {loading ? "占っています..." : "双子に占ってもらう！"}
         </button>
       </main>
 
