@@ -1,34 +1,24 @@
 import type { Metadata } from 'next';
-import { createClient } from "@libsql/client";
+import { db } from "@/app/db";
+import { fortunes } from "@/app/db/schema";
+import { eq } from "drizzle-orm";
 import FortuneClientPage from './fortune-client-page';
-
-// Initialize Turso client outside the functions to avoid re-initialization on every call
-if (!process.env.TURSO_DATABASE_URL) {
-  throw new Error("TURSO_DATABASE_URL is not defined");
-}
-const db = createClient({
-  url: process.env.TURSO_DATABASE_URL,
-  authToken: process.env.TURSO_AUTH_TOKEN,
-});
 
 async function getFortuneData(slug: string) {
   try {
-    const result = await db.execute({
-      sql: `SELECT prompt, brother_rank, brother_text, younger_rank, younger_text FROM fortunes WHERE key = ?`,
-      args: [slug],
-    });
+    const result = await db.select().from(fortunes).where(eq(fortunes.key, slug)).limit(1);
 
-    if (result.rows.length === 0) {
+    if (result.length === 0) {
       return null;
     }
 
-    const row = result.rows[0];
+    const row = result[0];
     return {
-      prompt: row.prompt as string,
-      brother_rank: row.brother_rank as string,
-      brother_text: row.brother_text as string,
-      younger_rank: row.younger_rank as string,
-      younger_text: row.younger_text as string,
+      prompt: row.prompt,
+      brother_rank: row.brotherRank,
+      brother_text: row.brotherText,
+      younger_rank: row.youngerRank,
+      younger_text: row.youngerText,
     };
   } catch (error) {
     console.error("Error fetching fortune data:", error);

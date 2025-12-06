@@ -1,8 +1,9 @@
 // app/api/v1/fortune/route.ts
 import { NextResponse } from "next/server";
-import { createClient } from "@libsql/client";
 import { generateSlug } from "@/lib/slug";
 import { GoogleGenAI } from "@google/genai";
+import { db } from "@/app/db";
+import { fortunes } from "@/app/db/schema";
 import { FortuneRequestSchema, FortuneResponseSchema, FortuneRank } from "@/lib/types";
 import { pollBothFortuneRanks } from "@/lib/fortune-rank";
 
@@ -33,12 +34,6 @@ Keep both responses concise and suitable for social media screenshots.`;
 export async function POST(request: Request) {
   try {
     // --- Initialization ---
-    if (!process.env.TURSO_DATABASE_URL) {
-      throw new Error("Server configuration error: TURSO_DATABASE_URL is not defined.");
-    }
-    if (!process.env.TURSO_AUTH_TOKEN) {
-      throw new Error("Server configuration error: TURSO_AUTH_TOKEN is not defined.");
-    }
     if (!process.env.BASE64ENCODED_SERVICEACCOUNT_JSON) {
       throw new Error("Server configuration error: BASE64ENCODED_SERVICEACCOUNT_JSON is not defined.");
     }
@@ -57,10 +52,6 @@ export async function POST(request: Request) {
       googleAuthOptions: {
         credentials: serviceAccount
       },
-    });
-    const db = createClient({
-      url: process.env.TURSO_DATABASE_URL,
-      authToken: process.env.TURSO_AUTH_TOKEN,
     });
     // --- End of initialization ---
 
@@ -112,10 +103,16 @@ export async function POST(request: Request) {
     const version = `${appVersion}-${promptVersion}`;
     const createdAt = new Date().toISOString();
 
-    await db.execute({
-      sql: `INSERT INTO fortunes (id, key, version, prompt, brother_rank, brother_text, younger_rank, younger_text, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      args: [id, slug, version, user_prompt, ranks.brother, brotherText, ranks.younger, youngerText, createdAt],
+    await db.insert(fortunes).values({
+      id,
+      key: slug,
+      version,
+      prompt: user_prompt,
+      brotherRank: ranks.brother,
+      brotherText: brotherText,
+      youngerRank: ranks.younger,
+      youngerText: youngerText,
+      createdAt,
     });
 
     // Step 5: Return response with new structure
