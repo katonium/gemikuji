@@ -40,19 +40,19 @@ export default function FortuneClientPage({
           </h1>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 min-[350px]:grid-cols-2 gap-3 md:gap-8">
           {/* Older Brother's Card */}
-          <div className="p-6 rounded-lg shadow-lg" style={{ backgroundColor: 'hsl(var(--brother-older-bg))', color: 'hsl(var(--brother-older-text))' }}>
-            <h2 className="text-xl font-bold mb-4">兄の占いの結果</h2>
-            <p className="text-6xl font-bold text-center my-4" style={{ color: 'hsl(var(--primary-red))' }}>{olderBrotherRank}</p>
-            <p className="text-lg mt-4">{olderBrotherFortune}</p>
+          <div className="p-3 md:p-6 rounded-lg shadow-lg" style={{ backgroundColor: 'hsl(var(--brother-older-bg))', color: 'hsl(var(--brother-older-text))' }}>
+            <h2 className="text-sm md:text-xl font-bold mb-2 md:mb-4">兄の占いの結果</h2>
+            <p className="text-4xl md:text-6xl font-bold text-center my-2 md:my-4" style={{ color: 'hsl(var(--primary-red))' }}>{olderBrotherRank}</p>
+            <p className="text-sm md:text-lg mt-2 md:mt-4">{olderBrotherFortune}</p>
           </div>
 
           {/* Younger Brother's Card */}
-          <div className="p-6 rounded-lg shadow-lg md:transform md:-rotate-3" style={{ backgroundColor: 'hsl(var(--brother-younger-bg))', color: 'hsl(var(--brother-younger-text))' }}>
-            <h2 className="text-xl font-bold mb-4">弟の占いの結果</h2>
-            <p className="text-6xl font-bold text-center my-4">{youngerBrotherRank}</p>
-            <p className="text-lg mt-4">{youngerBrotherFortune}</p>
+          <div className="p-3 md:p-6 rounded-lg shadow-lg md:transform md:-rotate-3" style={{ backgroundColor: 'hsl(var(--brother-younger-bg))', color: 'hsl(var(--brother-younger-text))' }}>
+            <h2 className="text-sm md:text-xl font-bold mb-2 md:mb-4">弟の占いの結果</h2>
+            <p className="text-4xl md:text-6xl font-bold text-center my-2 md:my-4">{youngerBrotherRank}</p>
+            <p className="text-sm md:text-lg mt-2 md:mt-4">{youngerBrotherFortune}</p>
           </div>
         </div>
 
@@ -74,9 +74,9 @@ export default function FortuneClientPage({
               リンクをコピー
             </button>
           </div>
-          <Link href="/" className="inline-block mt-8 text-foreground/70 hover:text-foreground">
+          <a href="/" className="inline-block mt-8 text-foreground/70 hover:text-foreground">
             トップに戻る
-          </Link>
+          </a>
         </div>
       </main>
       <footer className="absolute bottom-4 text-xs text-foreground/50">
