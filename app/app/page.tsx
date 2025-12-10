@@ -9,7 +9,7 @@ import Lantern from "./components/Lantern";
 import FortuneClientPage from "./fortune/[slug]/fortune-client-page";
 
 export default function Home() {
-  const [prompt, setPrompt] = useState("");
+  const [prompt, setPrompt] = useState("2026年の運勢は？");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
@@ -120,7 +120,7 @@ export default function Home() {
 
   if (isStreaming || (brotherText && youngerText)) {
     return (
-      <div className="min-h-screen bg-background text-foreground">
+      <div className="min-h-screen text-foreground">
         <FortuneClientPage
           prompt={prompt}
           olderBrotherFortune={brotherText}
@@ -133,14 +133,14 @@ export default function Home() {
   }
 
   return (
-    <div className="relative flex flex-col min-h-screen justify-center items-center font-sans p-4 bg-background text-foreground overflow-hidden">
+    <div className="relative flex flex-col min-h-screen items-center font-sans p-4 text-foreground overflow-hidden">
       <Lantern className="absolute top-[-20px] left-[-20px] opacity-50 transform -rotate-12" />
       <Daruma className="absolute bottom-[-20px] right-[-20px] opacity-50 transform rotate-12" />
 
-      <main className="flex flex-col items-center text-center w-full max-w-lg z-10">
+      <main className="flex-grow flex flex-col justify-center items-center text-center w-full max-w-lg z-10">
         <div className="my-8">
           <Image
-            src="/title.png"
+            src="/title.svg"
             alt="じぇみくじ"
             width={400}
             height={300}
@@ -176,7 +176,7 @@ export default function Home() {
         </button>
       </main>
 
-      <footer className="absolute bottom-4 text-xs text-foreground/50 z-10">
+      <footer className="w-full text-center py-4 text-xs text-foreground/50 z-10">
         <p>&copy; 2026 Gemikuji.</p>
       </footer>
     </div>

@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
-import { Noto_Sans_JP } from "next/font/google";
+import { Noto_Sans_JP, Cherry_Bomb_One } from "next/font/google";
 import "./globals.css";
 
 const notoSansJp = Noto_Sans_JP({
   subsets: ["latin"],
   weight: ["400", "700"],
   variable: "--font-sans",
+});
+
+const cherryBombOne = Cherry_Bomb_One({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-cherry-bomb",
 });
 
 export const metadata: Metadata = {
@@ -35,7 +41,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className={`${notoSansJp.variable} antialiased`}>{children}</body>
+      <body className={`${notoSansJp.variable} ${cherryBombOne.variable} antialiased`}>{children}</body>
     </html>
   );
 }

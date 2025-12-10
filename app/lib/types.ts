@@ -17,7 +17,7 @@ export type FortuneRank = typeof FORTUNE_RANKS[number];
 
 // Zod schemas for request/response validation
 export const FortuneRequestSchema = z.object({
-  user_prompt: z.string().min(1).max(100),
+  user_prompt: z.string().min(1).max(50),
 });
 
 export const FortuneReadingSchema = z.object({

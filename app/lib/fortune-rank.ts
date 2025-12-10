@@ -9,14 +9,14 @@ export function pollFortuneRank(): FortuneRank {
   // Weights for each rank (higher index = worse fortune)
   // Give more weight to positive/neutral ranks
   const weights = [
-    15, // 超吉 - super rare
-    25, // 大吉 - great luck
-    30, // 中吉 - medium-great luck
-    40, // 小吉 - small-great luck
-    50, // 吉 - luck
-    40, // 末吉 - least luck
-    30, // 凶 - bad luck
-    5,  // 大凶 - great bad luck (rare)
+    1,  //   1% 超吉 - super great luck (rare)
+    15, //  15% 大吉 - great luck
+    15, //  15% 中吉 - medium-great luck
+    20, //  20% 小吉 - small-great luck
+    20, //  20% 吉 - luck
+    15, //  15% 末吉 - least luck
+    10, //  10% 凶 - bad luck
+    4,  //   4% 大凶 - great bad luck (rare)
   ];
 
   const totalWeight = weights.reduce((sum, weight) => sum + weight, 0);
@@ -30,6 +30,7 @@ export function pollFortuneRank(): FortuneRank {
   }
 
   // Fallback (should never reach here)
+  console.error("Failed to poll fortune rank");
   return FORTUNE_RANKS[4]; // 吉
 }
 
