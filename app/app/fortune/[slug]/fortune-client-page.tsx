@@ -32,10 +32,10 @@ export default function FortuneClientPage({
     <div className="flex flex-col min-h-screen font-sans p-4 sm:p-8 text-foreground">
       <main className="w-full max-w-4xl mx-auto flex-grow flex flex-col justify-center">
         <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold break-words mb-4" style={{ color: 'hsl(var(--primary-red))' }}>
+          <h1 className="text-lg font-bold break-words mb-4 inline-block px-6 py-3 rounded-xl bg-white border border-gray-300">
             {prompt}
           </h1>
-          <div className="text-6xl md:text-8xl font-bold my-6" style={{ color: 'hsl(var(--primary-red))' }}>
+          <div className="text-6xl md:text-8xl font-bold my-6 inline-block px-8 py-4 rounded-2xl bg-[hsl(var(--primary-red))] text-white">
             {rank}
           </div>
         </div>
@@ -43,7 +43,6 @@ export default function FortuneClientPage({
         <div className="grid grid-cols-1 min-[350px]:grid-cols-2 gap-3 md:gap-8">
           {/* Older Brother's Card */}
           <div className="p-3 md:p-6 rounded-lg shadow-lg" style={{ backgroundColor: 'hsl(var(--brother-older-bg))', color: 'hsl(var(--brother-older-text))' }}>
-            <h2 className="text-xl font-bold text-center mb-2">兄のコメント</h2>
             <div className="flex justify-center min-h-[150px]">
               <p className="text-sm md:text-lg mt-2 leading-loose tracking-widest whitespace-pre-wrap">{olderBrotherFortune}</p>
             </div>
@@ -51,7 +50,6 @@ export default function FortuneClientPage({
 
           {/* Younger Brother's Card */}
           <div className="p-3 md:p-6 rounded-lg shadow-lg md:transform md:-rotate-3" style={{ backgroundColor: 'hsl(var(--brother-younger-bg))', color: 'hsl(var(--brother-younger-text))' }}>
-            <h2 className="text-xl font-bold text-center mb-2">弟のコメント</h2>
             <div className="flex justify-center min-h-[150px]">
               <p className="text-sm md:text-lg mt-2 leading-loose tracking-widest whitespace-pre-wrap">{youngerBrotherFortune}</p>
             </div>

@@ -34,9 +34,9 @@ export async function GET(request: Request) {
           <p style={{ fontSize: 32, textAlign: 'center', marginBottom: 40 }}>
             {prompt}
           </p>
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '20px 60px', borderRadius: '20px', backgroundColor: 'rgba(255, 255, 255, 0.5)', border: '4px solid #F06342' }}>
-            <p style={{ fontSize: 30, margin: 0, color: '#8C4B3D' }}>運勢</p>
-            <p style={{ fontSize: 100, margin: '10px 0', color: '#F06342', fontWeight: 700 }}>{rank}</p>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '20px 60px', borderRadius: '20px', backgroundColor: '#F06342' }}>
+            <p style={{ fontSize: 30, margin: 0, color: '#FFFFFF' }}>運勢</p>
+            <p style={{ fontSize: 100, margin: '10px 0', color: '#FFFFFF', fontWeight: 700 }}>{rank}</p>
           </div>
         </div>
       ),
