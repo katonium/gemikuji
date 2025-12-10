@@ -17,8 +17,7 @@ export default function Home() {
   const [isStreaming, setIsStreaming] = useState(false);
   const [brotherText, setBrotherText] = useState("");
   const [youngerText, setYoungerText] = useState("");
-  const [brotherRank, setBrotherRank] = useState("");
-  const [youngerRank, setYoungerRank] = useState("");
+  const [rank, setRank] = useState("");
 
   const targetBrotherText = useRef("");
   const targetYoungerText = useRef("");
@@ -74,11 +73,9 @@ export default function Home() {
 
       // Read headers
       const slug = response.headers.get("X-Fortune-Slug");
-      const bRank = decodeURIComponent(response.headers.get("X-Fortune-Brother-Rank") || "");
-      const yRank = decodeURIComponent(response.headers.get("X-Fortune-Younger-Rank") || "");
+      const r = decodeURIComponent(response.headers.get("X-Fortune-Rank") || "");
 
-      setBrotherRank(bRank);
-      setYoungerRank(yRank);
+      setRank(r);
 
       // Read stream
       const reader = response.body?.getReader();
@@ -125,8 +122,7 @@ export default function Home() {
           prompt={prompt}
           olderBrotherFortune={brotherText}
           youngerBrotherFortune={youngerText}
-          olderBrotherRank={brotherRank}
-          youngerBrotherRank={youngerRank}
+          rank={rank}
         />
       </div>
     );

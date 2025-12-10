@@ -5,9 +5,9 @@ import { GoogleGenAI } from "@google/genai";
 import { db } from "@/app/db";
 import { fortunes } from "@/app/db/schema";
 import { FortuneRequestSchema, FortuneResponseSchema, FortuneRank } from "@/lib/types";
-import { pollBothFortuneRanks } from "@/lib/fortune-rank";
+import { pollFortuneRank } from "@/lib/fortune-rank";
 
-function buildSystemPrompt(brotherRank: FortuneRank, youngerRank: FortuneRank): string {
+function buildSystemPrompt(rank: FortuneRank): string {
   return `あなたは「兄」と「弟」という2人の双子の占いスピリットとして振る舞います。
 
 【キャラクター設定】
@@ -25,12 +25,11 @@ function buildSystemPrompt(brotherRank: FortuneRank, youngerRank: FortuneRank): 
   - リスク・落とし穴・見落としがちな部分に着目。
 
 【あなたが受け取る入力】
-- 兄（older brother）の運勢ランク：${brotherRank}
-- 弟（younger brother）の運勢ランク：${youngerRank}
+- 運勢ランク（おみくじの結果）：${rank}
 ※あなたは運勢ランクは生成しない。与えられたものだけを使う。
 
 【生成ルール】
-- 兄と弟が「同じテーマ(user's wish)」を異なる視点からコメントする。
+- 兄と弟が「同じテーマ(user's wish)」と「同じ運勢ランク（${rank}）」について、異なる視点からコメントする。
 - 文章量：各 150〜220 文字。
 - 日本語のみで書く。
 - 冒頭に短い一文まとめ（説明感を出さない）。
@@ -42,8 +41,8 @@ function buildSystemPrompt(brotherRank: FortuneRank, youngerRank: FortuneRank): 
 - 出力フォーマットは厳守：
 
 【出力フォーマット（絶対遵守）】
-兄: <兄のコメント（${brotherRank}）>
-弟: <弟のコメント（${youngerRank}）>
+兄: <兄のコメント（${rank}について）>
+弟: <弟のコメント（${rank}について）>
 
 【注意】
 - 改行はそのまま保持する。
@@ -91,9 +90,9 @@ export async function POST(request: Request) {
 
     const { user_prompt } = validationResult.data;
 
-    // Step 2: Poll fortune ranks for both brothers
-    const ranks = pollBothFortuneRanks();
-    const systemPrompt = buildSystemPrompt(ranks.brother, ranks.younger);
+    // Step 2: Poll fortune rank (single result)
+    const rank = pollFortuneRank();
+    const systemPrompt = buildSystemPrompt(rank);
 
     // Step 3: Call GenAI with ranks and get result stream
     const result = await ai.models.generateContentStream({
@@ -139,9 +138,8 @@ export async function POST(request: Request) {
                 key: slug,
                 version,
                 prompt: user_prompt,
-                brotherRank: ranks.brother,
+                rank: rank,
                 brotherText: brotherText,
-                youngerRank: ranks.younger,
                 youngerText: youngerText,
                 createdAt,
               });
@@ -166,8 +164,7 @@ export async function POST(request: Request) {
         "Content-Type": "text/plain; charset=utf-8",
         "Transfer-Encoding": "chunked",
         "X-Fortune-Slug": slug,
-        "X-Fortune-Brother-Rank": encodeURIComponent(ranks.brother),
-        "X-Fortune-Younger-Rank": encodeURIComponent(ranks.younger),
+        "X-Fortune-Rank": encodeURIComponent(rank),
       },
     });
 

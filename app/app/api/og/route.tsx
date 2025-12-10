@@ -8,8 +8,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
 
     const prompt = searchParams.get('prompt') ?? 'あなたの運勢';
-    const olderBrotherResult = searchParams.get('older') ?? '大吉';
-    const youngerBrotherResult = searchParams.get('younger') ?? '吉';
+    const rank = searchParams.get('rank') ?? '大吉';
 
     const font400 = await fetch(new URL('https://fonts.gstatic.com/s/notosansjp/v36/-F62fjtqLzI2JPCgQBnw7HFyzsdmKu_u.woff', import.meta.url)).then(res => res.arrayBuffer());
     const font700 = await fetch(new URL('https://fonts.gstatic.com/s/notosansjp/v36/-F6pfjtqLzI2JPCgQBnw7HFq6xBIgA.woff', import.meta.url)).then(res => res.arrayBuffer());
@@ -35,15 +34,9 @@ export async function GET(request: Request) {
           <p style={{ fontSize: 32, textAlign: 'center', marginBottom: 40 }}>
             {prompt}
           </p>
-          <div style={{ display: 'flex', justifyContent: 'space-around', width: '100%' }}>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '20px 40px', borderRadius: '10px', backgroundColor: 'rgba(255, 229, 210, 0.8)' }}>
-              <p style={{ fontSize: 28, margin: 0, color: '#8C4B3D' }}>兄</p>
-              <p style={{ fontSize: 80, margin: '10px 0', color: '#F06342' }}>{olderBrotherResult}</p>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '20px 40px', borderRadius: '10px', backgroundColor: '#21294A', color: '#E3E6F2' }}>
-              <p style={{ fontSize: 28, margin: 0 }}>弟</p>
-              <p style={{ fontSize: 80, margin: '10px 0' }}>{youngerBrotherResult}</p>
-            </div>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '20px 60px', borderRadius: '20px', backgroundColor: 'rgba(255, 255, 255, 0.5)', border: '4px solid #F06342' }}>
+            <p style={{ fontSize: 30, margin: 0, color: '#8C4B3D' }}>運勢</p>
+            <p style={{ fontSize: 100, margin: '10px 0', color: '#F06342', fontWeight: 700 }}>{rank}</p>
           </div>
         </div>
       ),

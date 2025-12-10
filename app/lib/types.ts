@@ -29,9 +29,10 @@ export const FortuneResponseSchema = z.object({
   slug: z.string(),
   prompt: z.string(),
   created_at: z.string(),
+  rank: z.enum(FORTUNE_RANKS),
   reading_data: z.object({
-    brother: FortuneReadingSchema,
-    younger: FortuneReadingSchema,
+    brother: z.string(),
+    younger: z.string(),
   }),
 });
 

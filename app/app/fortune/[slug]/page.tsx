@@ -16,9 +16,8 @@ async function getFortuneData(slug: string) {
     const row = result[0];
     return {
       prompt: row.prompt,
-      brother_rank: row.brotherRank,
+      rank: row.rank,
       brother_text: row.brotherText,
-      younger_rank: row.youngerRank,
       younger_text: row.youngerText,
     };
   } catch (error) {
@@ -38,13 +37,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let prompt = fortune?.prompt ?? 'あなたの運勢';
   let olderBrotherFortune = fortune?.brother_text ?? '運気上昇中！';
   let youngerBrotherFortune = fortune?.younger_text ?? '無難に過ごせ';
-  let olderBrotherRank = fortune?.brother_rank ?? '大吉';
-  let youngerBrotherRank = fortune?.younger_rank ?? '吉';
+  let rank = fortune?.rank ?? '大吉';
 
   const searchParams = new URLSearchParams({
     prompt,
-    older: olderBrotherRank,
-    younger: youngerBrotherRank,
+    rank,
   });
 
   // In a real deployment, this should be an absolute URL
@@ -53,10 +50,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   return {
     title: `じぇみくじ - ${prompt}`,
-    description: `兄「${olderBrotherRank}」 弟「${youngerBrotherRank}」`,
+    description: `運勢「${rank}」 兄「${olderBrotherFortune}」 弟「${youngerBrotherFortune}」`,
     openGraph: {
       title: `じぇみくじ - ${prompt}`,
-      description: `兄は「${olderBrotherRank}」（${olderBrotherFortune}）、弟は「${youngerBrotherRank}」（${youngerBrotherFortune}）と占いました。`,
+      description: `運勢は「${rank}」！兄「${olderBrotherFortune}」、弟「${youngerBrotherFortune}」と占いました。`,
       images: [
         {
           url: ogImageUrl,
@@ -71,7 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: 'summary_large_image',
       title: `じぇみくじ - ${prompt}`,
-      description: `兄は「${olderBrotherRank}」（${olderBrotherFortune}）、弟は「${youngerBrotherRank}」（${youngerBrotherFortune}）と占いました。`,
+      description: `#じぇみくじ で運勢を占ったよ！`,
       images: [ogImageUrl],
     },
   };
@@ -90,8 +87,7 @@ export default async function Page({ params }: Props) {
       prompt={fortune.prompt}
       olderBrotherFortune={fortune.brother_text}
       youngerBrotherFortune={fortune.younger_text}
-      olderBrotherRank={fortune.brother_rank}
-      youngerBrotherRank={fortune.younger_rank}
+      rank={fortune.rank}
     />
   );
 }

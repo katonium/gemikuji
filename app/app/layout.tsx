@@ -20,7 +20,7 @@ export const metadata: Metadata = {
   description: "ポジティブな兄とネガティブな弟の双子があなたの運勢を占います",
   openGraph: {
     title: "じぇみくじ",
-    description: "ポジティブな兄とネガティブな弟の双子があなたの運勢を占います",
+    description: "#じぇみくじ でポジティブな兄とネガティブな弟の双子に運勢を占ってもらおう！",
     type: "website",
     locale: "ja_JP",
     siteName: "じぇみくじ",
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "じぇみくじ",
-    description: "ポジティブな兄とネガティブな弟の双子があなたの運勢を占います",
+    description: "#じぇみくじ でポジティブな兄とネガティブな弟の双子に運勢を占ってもらおう！",
     images: "/api/og",
   },
 };
