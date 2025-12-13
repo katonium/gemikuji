@@ -39,27 +39,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let youngerBrotherFortune = fortune?.younger_text ?? '無難に過ごせ';
   let rank = fortune?.rank ?? '大吉';
 
-  const searchParams = new URLSearchParams({
-    prompt,
-    rank,
-  });
 
-  // In a real deployment, this should be an absolute URL
-  // e.g., `${process.env.VERCEL_URL}/api/og?${searchParams}`
-  const ogImageUrl = `/api/og?${searchParams}`;
 
   return {
     title: `じぇみくじ - ${prompt}`,
-    description: `運勢「${rank}」 兄「${olderBrotherFortune}」 弟「${youngerBrotherFortune}」`,
+    description: `#じぇみくじ で運勢を占ったよ！`,
     openGraph: {
-      title: `じぇみくじ - ${prompt}`,
-      description: `運勢は「${rank}」！兄「${olderBrotherFortune}」、弟「${youngerBrotherFortune}」と占いました。`,
+      title: `じぇみくじ`,
+      description: `#じぇみくじ で運勢を占ったよ！`,
       images: [
         {
-          url: ogImageUrl,
+          url: '/title.svg',
           width: 1200,
           height: 630,
-          alt: 'じぇみくじの結果',
+          alt: 'じぇみくじ',
         },
       ],
       locale: 'ja_JP',
@@ -67,9 +60,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     },
     twitter: {
       card: 'summary_large_image',
-      title: `じぇみくじ - ${prompt}`,
+      title: `じぇみくじ`,
       description: `#じぇみくじ で運勢を占ったよ！`,
-      images: [ogImageUrl],
+      images: ['/title.svg'],
     },
   };
 }

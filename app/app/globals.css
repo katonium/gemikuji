@@ -23,9 +23,5 @@
 
 body {
   background-color: hsl(var(--background));
-  background-image: url('/background.png');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
   color: var(--foreground);
 }

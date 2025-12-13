@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 
 type FortuneClientPageProps = {
   prompt: string;
@@ -31,16 +32,26 @@ export default function FortuneClientPage({
   return (
     <div className="flex flex-col min-h-screen font-sans p-4 sm:p-8 text-foreground">
       <main className="w-full max-w-4xl mx-auto flex-grow flex flex-col justify-center">
-        <div className="text-center mb-8">
-          <h1 className="text-lg font-bold break-words mb-4 inline-block px-6 py-3 rounded-xl bg-white border border-gray-300">
+        <div className="flex flex-col items-center mb-4">
+          <h1 className="text-lg font-bold break-words mb-2 px-6 py-3 rounded-xl bg-white border border-gray-300">
             {prompt}
           </h1>
-          <div className="text-6xl md:text-8xl font-bold my-6 inline-block px-8 py-4 rounded-2xl bg-[hsl(var(--primary-red))] text-white">
+          <div className="text-6xl md:text-8xl font-bold my-2 px-8 py-4 rounded-2xl bg-[hsl(var(--primary-red))] text-white">
             {rank}
+          </div>
+          <div>
+            <Image
+              src="/result.svg"
+              alt="Result Illustration"
+              width={300}
+              height={300}
+              className="w-full max-w-[300px] h-auto"
+              priority
+            />
           </div>
         </div>
 
-        <div className="grid grid-cols-1 min-[350px]:grid-cols-2 gap-3 md:gap-8">
+        <div className="flex flex-col gap-6 max-w-2xl mx-auto w-full">
           {/* Older Brother's Card */}
           <div className="p-3 md:p-6 rounded-lg shadow-lg" style={{ backgroundColor: 'hsl(var(--brother-older-bg))', color: 'hsl(var(--brother-older-text))' }}>
             <div className="flex justify-center min-h-[150px]">

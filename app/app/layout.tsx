@@ -24,13 +24,13 @@ export const metadata: Metadata = {
     type: "website",
     locale: "ja_JP",
     siteName: "じぇみくじ",
-    images: "/api/og",
+    images: "/title.svg",
   },
   twitter: {
     card: "summary_large_image",
     title: "じぇみくじ",
     description: "#じぇみくじ でポジティブな兄とネガティブな弟の双子に運勢を占ってもらおう！",
-    images: "/api/og",
+    images: "/title.svg",
   },
 };
 
@@ -41,7 +41,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ja">
-      <body className={`${notoSansJp.variable} ${cherryBombOne.variable} antialiased`}>{children}</body>
+      <body className={`${notoSansJp.variable} ${cherryBombOne.variable} antialiased`}>
+        <div className="fixed inset-0 z-[-1] bg-[url('/background.png')] bg-cover bg-center bg-no-repeat" />
+        {children}
+      </body>
     </html>
   );
 }
