@@ -40,6 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   let rank = fortune?.rank ?? '大吉';
 
 
+  const ogImageUrl = process.env.NEXT_PUBLIC_SITE_URL + '/ogp.png';
 
   return {
     title: `じぇみくじ - ${prompt}`,
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: `#じぇみくじ で運勢を占ったよ！`,
       images: [
         {
-          url: '/ogp.png',
+          url: ogImageUrl,
           width: 1200,
           height: 630,
           alt: 'じぇみくじ',
@@ -62,7 +63,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title: `じぇみくじ`,
       description: `#じぇみくじ で運勢を占ったよ！`,
-      images: ['/ogp.png'],
+      images: [ogImageUrl],
     },
   };
 }

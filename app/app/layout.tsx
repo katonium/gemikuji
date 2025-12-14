@@ -13,6 +13,7 @@ const cherryBombOne = Cherry_Bomb_One({
   subsets: ["latin"],
   variable: "--font-cherry-bomb",
 });
+const ogImageUrl = process.env.NEXT_PUBLIC_SITE_URL + '/ogp.png';
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.VERCEL_URL ? (process.env.VERCEL_URL.startsWith('http') ? process.env.VERCEL_URL : `https://${process.env.VERCEL_URL}`) : "http://localhost:3000"),
@@ -26,7 +27,7 @@ export const metadata: Metadata = {
     siteName: "じぇみくじ",
     images: [
       {
-        url: "/ogp.png",
+        url: ogImageUrl,
         width: 1200,
         height: 630,
         alt: "じぇみくじ",
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "じぇみくじ",
     description: "#じぇみくじ で双子に運勢を占ってもらおう！",
-    images: ["/ogp.png"],
+    images: [ogImageUrl],
   },
 };
 
