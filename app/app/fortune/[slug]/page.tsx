@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description: `#じぇみくじ で運勢を占ったよ！`,
       images: [
         {
-          url: '/title.svg',
+          url: '/ogp.png',
           width: 1200,
           height: 630,
           alt: 'じぇみくじ',
@@ -62,7 +62,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       card: 'summary_large_image',
       title: `じぇみくじ`,
       description: `#じぇみくじ で運勢を占ったよ！`,
-      images: ['/title.svg'],
+      images: ['/ogp.png'],
     },
   };
 }
