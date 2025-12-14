@@ -29,6 +29,13 @@ export default function FortuneClientPage({
     });
   };
 
+  const handleShare = () => {
+    const url = window.location.href;
+    const text = ` #じぇみくじ で2026年の運勢を占ってもらったよ`;
+    const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+    window.open(twitterUrl, '_blank', 'noopener,noreferrer');
+  };
+
   return (
     <div className="flex flex-col min-h-screen font-sans p-4 sm:p-8 text-foreground">
       <main className="w-full max-w-4xl mx-auto flex-grow flex flex-col justify-center">
@@ -69,14 +76,12 @@ export default function FortuneClientPage({
 
         <div className="text-center mt-12">
           <div className="flex justify-center items-center gap-4">
-            <a
-              href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(` #じぇみくじ で運勢を占ってもらったよ`)}&url=${encodeURIComponent(currentUrl)}`}
-              target="_blank"
-              rel="noopener noreferrer"
+            <button
+              onClick={handleShare}
               className="px-6 py-3 bg-gray-800 text-white font-bold rounded-full hover:bg-gray-700"
             >
               Xでシェア
-            </a>
+            </button>
             <button
               onClick={handleCopyLink}
               className="px-6 py-3 border rounded-full font-bold"
